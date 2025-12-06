@@ -1,0 +1,271 @@
+/* Главный файл - импортирует все остальные */
+@import url('layout.css');
+@import url('components.css');
+@import url('forms.css');
+@import url('pages.css');
+
+/* ===== ОСНОВНЫЕ СТИЛИ И ПЕРЕМЕННЫЕ ===== */
+:root {
+    /* Новая цветовая схема из Framer */
+    --primary: #0059FF;
+    --primary-dark: #003599;
+    --primary-light: #3385FF;
+    --white: #FFFFFF;
+    --black: #000000;
+    --gray-light: #F5F5F5;
+    --gray: #666666;
+    --gray-dark: #333333;
+    
+    /* Градиенты из Framer */
+    --gradient-primary: linear-gradient(160.297deg, #0059FF 0%, #003599 100%);
+    --gradient-light: linear-gradient(160.297deg, #FFFFFF 0%, #F5F5F5 100%);
+    
+    /* Тени */
+    --shadow: 0 4px 30.7px rgba(0, 0, 0, 0.15);
+    --shadow-light: 0 2px 15px rgba(0, 0, 0, 0.1);
+    --shadow-heavy: 0 8px 40px rgba(0, 0, 0, 0.2);
+    
+    /* Скругления из Framer */
+    --radius-xl: 61px;
+    --radius-lg: 42px;
+    --radius: 30px;
+    --radius-md: 20px;
+    --radius-sm: 16px;
+    
+    /* Отступы */
+    --space-xs: 8px;
+    --space-sm: 16px;
+    --space: 24px;
+    --space-lg: 32px;
+    --space-xl: 42px;
+    --space-xxl: 64px;
+    
+    /* Максимальные ширины */
+    --container-sm: 800px;
+    --container-md: 1200px;
+    --container-lg: 1400px;
+}
+
+/* ===== ОСНОВНЫЕ СТИЛИ ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 100px;
+}
+
+body {
+    font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--black);
+    background-color: var(--white);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+}
+
+/* Выделение текста */
+::selection {
+    background-color: rgba(0, 89, 255, 0.2);
+    color: var(--black);
+}
+
+/* ===== ТИПОГРАФИЯ ===== */
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: var(--space);
+}
+
+h1 {
+    font-size: 64px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+h2 {
+    font-size: 48px;
+    font-weight: 700;
+}
+
+h3 {
+    font-size: 32px;
+    font-weight: 600;
+}
+
+h4 {
+    font-size: 24px;
+    font-weight: 600;
+}
+
+p {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 18px;
+    line-height: 1.6;
+    margin-bottom: var(--space);
+}
+
+.small-text {
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.caption {
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--gray);
+}
+
+/* ===== КОНТЕЙНЕРЫ ===== */
+.container {
+    max-width: var(--container-lg);
+    margin: 0 auto;
+    padding: 0 var(--space-xl);
+}
+
+.container-md {
+    max-width: var(--container-md);
+    margin: 0 auto;
+    padding: 0 var(--space-xl);
+}
+
+.container-sm {
+    max-width: var(--container-sm);
+    margin: 0 auto;
+    padding: 0 var(--space-xl);
+}
+
+/* ===== УТИЛИТЫ ===== */
+.text-center {
+    text-align: center;
+}
+
+.text-left {
+    text-align: left;
+}
+
+.text-right {
+    text-align: right;
+}
+
+.mt-xs { margin-top: var(--space-xs); }
+.mt-sm { margin-top: var(--space-sm); }
+.mt { margin-top: var(--space); }
+.mt-lg { margin-top: var(--space-lg); }
+.mt-xl { margin-top: var(--space-xl); }
+.mt-xxl { margin-top: var(--space-xxl); }
+
+.mb-xs { margin-bottom: var(--space-xs); }
+.mb-sm { margin-bottom: var(--space-sm); }
+.mb { margin-bottom: var(--space); }
+.mb-lg { margin-bottom: var(--space-lg); }
+.mb-xl { margin-bottom: var(--space-xl); }
+.mb-xxl { margin-bottom: var(--space-xxl); }
+
+.px-xs { padding-left: var(--space-xs); padding-right: var(--space-xs); }
+.px-sm { padding-left: var(--space-sm); padding-right: var(--space-sm); }
+.px { padding-left: var(--space); padding-right: var(--space); }
+.px-lg { padding-left: var(--space-lg); padding-right: var(--space-lg); }
+.px-xl { padding-left: var(--space-xl); padding-right: var(--space-xl); }
+
+.py-xs { padding-top: var(--space-xs); padding-bottom: var(--space-xs); }
+.py-sm { padding-top: var(--space-sm); padding-bottom: var(--space-sm); }
+.py { padding-top: var(--space); padding-bottom: var(--space); }
+.py-lg { padding-top: var(--space-lg); padding-bottom: var(--space-lg); }
+.py-xl { padding-top: var(--space-xl); padding-bottom: var(--space-xl); }
+.py-xxl { padding-top: var(--space-xxl); padding-bottom: var(--space-xxl); }
+
+/* ===== АНИМАЦИИ ===== */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.fade-in {
+    animation: fadeIn 0.6s ease-out;
+}
+
+.slide-in-left {
+    animation: slideInLeft 0.6s ease-out;
+}
+
+.slide-in-right {
+    animation: slideInRight 0.6s ease-out;
+}
+
+/* ===== АДАПТИВНОСТЬ ===== */
+@media (max-width: 1200px) {
+    h1 { font-size: 56px; }
+    h2 { font-size: 42px; }
+    h3 { font-size: 28px; }
+    
+    .container {
+        padding: 0 var(--space-lg);
+    }
+}
+
+@media (max-width: 992px) {
+    h1 { font-size: 48px; }
+    h2 { font-size: 36px; }
+    h3 { font-size: 24px; }
+    
+    .container {
+        padding: 0 var(--space);
+    }
+}
+
+@media (max-width: 768px) {
+    h1 { font-size: 40px; }
+    h2 { font-size: 32px; }
+    h3 { font-size: 22px; }
+    p { font-size: 16px; }
+    
+    .container {
+        padding: 0 var(--space-sm);
+    }
+}
+
+@media (max-width: 576px) {
+    h1 { font-size: 32px; }
+    h2 { font-size: 28px; }
+    h3 { font-size: 20px; }
+    
+    :root {
+        --space-xl: 32px;
+        --space-xxl: 48px;
+    }
+}

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ВЕТПОСТ - {% block title %}{% endblock %}</title>
+    
+    <!-- Подключаем главный CSS файл -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modals.css') }}">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800;900&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Шапка -->
+    <header class="header">
+        <div class="header-inner">
+            <a href="{{ url_for('index') }}" class="logo">
+                <div class="logo-text">
+                    <div class="logo-main">ВЕТПОСТ</div>
+                    <div class="logo-subtitle">Ветеринарная клиника</div>
+                </div>
+            </a>
+            
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <nav class="main-nav" id="mainNav">
+                <a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">
+                    <i class="fas fa-home"></i> Главная
+                </a>
+                <a href="{{ url_for('doctors') }}" class="nav-link {% if request.endpoint == 'doctors' %}active{% endif %}">
+                    <i class="fas fa-user-md"></i> Врачи
+                </a>
+                <a href="{{ url_for('services') }}" class="nav-link {% if request.endpoint == 'services' %}active{% endif %}">
+                    <i class="fas fa-stethoscope"></i> Услуги
+                </a>
+                <a href="{{ url_for('visits') }}" class="nav-link {% if request.endpoint == 'visits' %}active{% endif %}">
+                    <i class="fas fa-history"></i> Визиты
+                </a>
+                
+                <!-- Кнопка входа или профиль -->
+                {% if current_user.is_authenticated %}
+                <div class="user-menu">
+                    <div class="user-avatar">
+                        {{ current_user.full_name[0] }}
+                    </div>
+                    <div class="user-dropdown">
+                        <div class="user-info">
+                            <div class="user-name">{{ current_user.full_name }}</div>
+                            <div class="user-email">{{ current_user.email }}</div>
+                        </div>
+                        <div class="user-dropdown-links">
+                            <a href="{{ url_for('profile') }}">
+                                <i class="fas fa-user-circle"></i> Личный кабинет
+                            </a>
+                            <a href="{{ url_for('book_visit') }}">
+                                <i class="fas fa-calendar-plus"></i> Новая запись
+                            </a>
+                            <a href="{{ url_for('logout') }}">
+                                <i class="fas fa-sign-out-alt"></i> Выйти
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <button class="nav-link auth-btn" id="openLoginModal">
+                    <i class="fas fa-sign-in-alt"></i> Войти
+                </button>
+                {% endif %}
+                
+                <a href="{{ url_for('book_visit') }}" class="nav-link nav-cta">
+                    <i class="fas fa-calendar-plus"></i> Запись
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Модальные окна -->
+    {% include 'modals/login_modal.html' %}
+    {% include 'modals/register_modal.html' %}
+
+    <!-- Основной контент -->
+    <main class="main">
+        <div class="container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            <i class="fas fa-{% if category == 'success' %}check-circle{% else %}exclamation-circle{% endif %}"></i>
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Подвал -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-inner">
+                <div class="footer-col">
+                    <div class="footer-logo">
+                        <div class="footer-logo-icon">
+                            <i class="fas fa-paw"></i>
+                        </div>
+                        <div class="footer-logo-text">
+                            <span>ВЕТПОСТ</span>
+                            <span class="footer-logo-subtitle">Ветеринарная клиника</span>
+                        </div>
+                    </div>
+                    <p class="footer-about">
+                        Современная ветеринарная клиника с полным спектром услуг. 
+                        Забота о ваших питомцах - наша главная миссия.
+                    </p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-vk"></i></a>
+                        <a href="#"><i class="fab fa-telegram"></i></a>
+                        <a href="#"><i class="fab fa-whatsapp"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-col">
+                    <h3 class="footer-title">Навигация</h3>
+                    <div class="footer-links">
+                        <ul>
+                            <li><a href="{{ url_for('index') }}"><i class="fas fa-chevron-right"></i> Главная</a></li>
+                            <li><a href="{{ url_for('doctors') }}"><i class="fas fa-chevron-right"></i> Врачи</a></li>
+                            <li><a href="{{ url_for('services') }}"><i class="fas fa-chevron-right"></i> Услуги</a></li>
+                            <li><a href="{{ url_for('book_visit') }}"><i class="fas fa-chevron-right"></i> Запись на прием</a></li>
+                            <li><a href="{{ url_for('visits') }}"><i class="fas fa-chevron-right"></i> История визитов</a></li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="footer-col">
+                    <h3 class="footer-title">Контакты</h3>
+                    <div class="footer-contact">
+                        <p><i class="fas fa-map-marker-alt"></i> Москва, ул. Ветеринарная, 15</p>
+                        <p><i class="fas fa-phone"></i> +7 (999) 123-45-67</p>
+                        <p><i class="fas fa-envelope"></i> info@vetpost.ru</p>
+                        <p><i class="fas fa-clock"></i> Пн-Пт: 9:00-21:00</p>
+                        <p><i class="fas fa-clock"></i> Сб-Вс: 10:00-18:00</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>© 2024 ВЕТПОСТ. Ветеринарная клиника. Студенческий проект по базам данных.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // Мобильное меню
+        document.addEventListener('DOMContentLoaded', function() {
+            const menuToggle = document.getElementById('menuToggle');
+            const mainNav = document.getElementById('mainNav');
+            
+            menuToggle.addEventListener('click', function() {
+                mainNav.classList.toggle('active');
+                menuToggle.innerHTML = mainNav.classList.contains('active') 
+                    ? '<i class="fas fa-times"></i>' 
+                    : '<i class="fas fa-bars"></i>';
+            });
+            
+            // Закрыть меню при клике на ссылку
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', () => {
+                    mainNav.classList.remove('active');
+                    menuToggle.innerHTML = '<i class="fas fa-bars"></i>';
+                });
+            });
+            
+            // Модальные окна
+            const loginModal = document.getElementById('loginModal');
+            const registerModal = document.getElementById('registerModal');
+            const openLoginModalBtn = document.getElementById('openLoginModal');
+            const closeLoginModalBtn = document.getElementById('closeLoginModal');
+            const closeRegisterModalBtn = document.getElementById('closeRegisterModal');
+            const showRegisterBtn = document.getElementById('showRegister');
+            
+            // Вкладки в регистрации
+            const modalTabs = document.querySelectorAll('.modal-tab');
+            const modalTabContents = document.querySelectorAll('.modal-tab-content');
+            
+            // Открытие модального окна входа
+            if (openLoginModalBtn) {
+                openLoginModalBtn.addEventListener('click', () => {
+                    loginModal.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                });
+            }
+            
+            // Закрытие модальных окон
+            function closeAllModals() {
+                loginModal.classList.remove('active');
+                registerModal.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+            
+            if (closeLoginModalBtn) {
+                closeLoginModalBtn.addEventListener('click', closeAllModals);
+            }
+            
+            if (closeRegisterModalBtn) {
+                closeRegisterModalBtn.addEventListener('click', closeAllModals);
+            }
+            
+            // Переключение между окнами входа и регистрации
+            if (showRegisterBtn) {
+                showRegisterBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    loginModal.classList.remove('active');
+                    registerModal.classList.add('active');
+                });
+            }
+            
+            // Закрытие по клику вне модального окна
+            [loginModal, registerModal].forEach(modal => {
+                if (modal) {
+                    modal.addEventListener('click', (e) => {
+                        if (e.target === modal) {
+                            closeAllModals();
+                        }
+                    });
+                }
+            });
+            
+            // Переключение вкладок
+            modalTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.getAttribute('data-tab');
+                    
+                    // Убираем активный класс у всех вкладок
+                    modalTabs.forEach(t => t.classList.remove('active'));
+                    modalTabContents.forEach(c => c.classList.remove('active'));
+                    
+                    // Добавляем активный класс текущей вкладке
+                    tab.classList.add('active');
+                    document.getElementById(tabId + 'Tab').classList.add('active');
+                });
+            });
+            
+            // Форма входа
+            const loginForm = document.getElementById('loginForm');
+            if (loginForm) {
+                loginForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    
+                    const username = document.getElementById('loginUsername').value;
+                    const password = document.getElementById('loginPassword').value;
+                    
+                    const response = await fetch('/login', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        },
+                        body: new URLSearchParams({
+                            'username': username,
+                            'password': password
+                        })
+                    });
+                    
+                    if (response.ok) {
+                        // Перезагружаем страницу после успешного входа
+                        window.location.reload();
+                    } else {
+                        const alert = document.getElementById('loginAlert');
+                        alert.textContent = '❌ Неверное имя пользователя или пароль';
+                        alert.className = 'alert alert-error';
+                        alert.style.display = 'block';
+                    }
+                });
+            }
+            
+            // Форма регистрации
+            const registerForm = document.getElementById('registerForm');
+            if (registerForm) {
+                registerForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    
+                    const formData = {
+                        'username': document.getElementById('regUsername').value,
+                        'email': document.getElementById('regEmail').value,
+                        'full_name': document.getElementById('regFullName').value,
+                        'phone': document.getElementById('regPhone').value,
+                        'password': document.getElementById('regPassword').value
+                    };
+                    
+                    const response = await fetch('/register', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        },
+                        body: new URLSearchParams(formData)
+                    });
+                    
+                    if (response.ok) {
+                        // Перезагружаем страницу после успешной регистрации
+                        window.location.reload();
+                    } else {
+                        const alert = document.getElementById('registerAlert');
+                        alert.textContent = '❌ Ошибка регистрации. Проверьте введенные данные.';
+                        alert.className = 'alert alert-error';
+                        alert.style.display = 'block';
+                    }
+                });
+            }
+            
+            // Плавная прокрутка для якорей
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href');
+                    if (targetId === '#') return;
+                    
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 100,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

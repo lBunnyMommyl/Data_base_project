@@ -1,0 +1,329 @@
+/* ===== МОДАЛЬНЫЕ ОКНА И ПОПАПЫ ===== */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    padding: var(--space);
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-heavy);
+    transform: translateY(30px);
+    opacity: 0;
+    transition: all 0.3s ease;
+}
+
+.modal-overlay.active .modal {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.modal-header {
+    padding: var(--space-xl);
+    border-bottom: 1px solid var(--gray-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    background: var(--white);
+    z-index: 1;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.modal-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--black);
+    margin: 0;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: var(--gray);
+    cursor: pointer;
+    padding: var(--space-xs);
+    border-radius: var(--radius-sm);
+    transition: all 0.3s ease;
+    line-height: 1;
+}
+
+.modal-close:hover {
+    color: var(--primary);
+    background: var(--gray-light);
+}
+
+.modal-body {
+    padding: var(--space-xl);
+}
+
+.modal-footer {
+    padding: var(--space-xl);
+    border-top: 1px solid var(--gray-light);
+    display: flex;
+    gap: var(--space);
+    justify-content: flex-end;
+}
+
+/* Формы в модальных окнах */
+.modal-form .form-group {
+    margin-bottom: var(--space);
+}
+
+.modal-form .form-label {
+    display: block;
+    margin-bottom: var(--space-xs);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    color: var(--black);
+    font-size: 14px;
+}
+
+.modal-form .form-control {
+    width: 100%;
+    padding: var(--space);
+    border: 2px solid var(--gray-light);
+    border-radius: var(--radius);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 16px;
+    transition: all 0.3s ease;
+}
+
+.modal-form .form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(0, 89, 255, 0.1);
+}
+
+/* Вкладки в модальном окне */
+.modal-tabs {
+    display: flex;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-xl);
+    border-bottom: 2px solid var(--gray-light);
+}
+
+.modal-tab {
+    padding: var(--space) var(--space-lg);
+    background: none;
+    border: none;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--gray);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.modal-tab.active {
+    color: var(--primary);
+}
+
+.modal-tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--primary);
+}
+
+.modal-tab-content {
+    display: none;
+}
+
+.modal-tab-content.active {
+    display: block;
+    animation: fadeIn 0.3s ease;
+}
+
+/* Кнопка входа в шапке */
+.auth-btn {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-sm) var(--space);
+    border: none;
+    background: none;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--black);
+    cursor: pointer;
+    border-radius: var(--radius);
+    transition: all 0.3s ease;
+}
+
+.auth-btn:hover {
+    background: var(--gray-light);
+}
+
+.user-menu {
+    position: relative;
+}
+
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    background: var(--gradient-primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--white);
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.user-avatar:hover {
+    transform: scale(1.05);
+}
+
+.user-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-heavy);
+    min-width: 200px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: all 0.3s ease;
+    z-index: 100;
+    border: 1px solid var(--gray-light);
+}
+
+.user-menu:hover .user-dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.user-dropdown::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    right: 20px;
+    width: 16px;
+    height: 16px;
+    background: var(--white);
+    transform: rotate(45deg);
+    border-left: 1px solid var(--gray-light);
+    border-top: 1px solid var(--gray-light);
+}
+
+.user-info {
+    padding: var(--space);
+    border-bottom: 1px solid var(--gray-light);
+}
+
+.user-name {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--black);
+    margin-bottom: var(--space-xs);
+}
+
+.user-email {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    color: var(--gray);
+}
+
+.user-dropdown-links {
+    padding: var(--space-sm);
+}
+
+.user-dropdown-links a {
+    display: flex;
+    align-items: center;
+    gap: var(--space);
+    padding: var(--space-sm) var(--space);
+    color: var(--black);
+    text-decoration: none;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    border-radius: var(--radius-sm);
+    transition: all 0.3s ease;
+}
+
+.user-dropdown-links a:hover {
+    background: var(--gray-light);
+    color: var(--primary);
+}
+
+/* Быстрая регистрация в форме записи */
+.quick-register-form {
+    background: rgba(0, 89, 255, 0.05);
+    border-radius: var(--radius);
+    padding: var(--space);
+    margin-bottom: var(--space);
+    border-left: 4px solid var(--primary);
+}
+
+.quick-register-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--primary);
+    margin-bottom: var(--space-sm);
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+}
+
+/* Адаптивность */
+@media (max-width: 576px) {
+    .modal {
+        max-width: 100%;
+        border-radius: var(--radius);
+    }
+    
+    .modal-header,
+    .modal-body,
+    .modal-footer {
+        padding: var(--space);
+    }
+    
+    .modal-tabs {
+        flex-direction: column;
+    }
+    
+    .modal-tab {
+        width: 100%;
+        text-align: center;
+    }
+}

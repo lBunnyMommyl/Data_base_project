@@ -1,0 +1,1105 @@
+{% extends "base.html" %}
+
+{% block title %}Запись на прием - Ветеринарная клиника ВЕТПОСТ{% endblock %}
+
+{% block extra_css %}
+<style>
+    .booking-section {
+        padding: var(--space-xxl) 0;
+    }
+    
+    .booking-container {
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        gap: var(--space-xl);
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+    
+    @media (max-width: 1200px) {
+        .booking-container {
+            grid-template-columns: 1fr;
+        }
+    }
+    
+    .booking-form-container {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        padding: var(--space-xxl);
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    
+    .booking-sidebar {
+        position: sticky;
+        top: 120px;
+        height: fit-content;
+    }
+    
+    .form-step {
+        display: none;
+        animation: fadeIn 0.3s ease;
+    }
+    
+    .form-step.active {
+        display: block;
+    }
+    
+    .form-header {
+        margin-bottom: var(--space-xl);
+        text-align: center;
+    }
+    
+    .form-title {
+        font-family: 'Unbounded', sans-serif;
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--black);
+        margin-bottom: var(--space-sm);
+    }
+    
+    .form-subtitle {
+        font-family: 'Montserrat', sans-serif;
+        font-size: 16px;
+        color: var(--gray);
+        line-height: 1.5;
+    }
+    
+    .form-group {
+        margin-bottom: var(--space-xl);
+    }
+    
+    .form-label {
+        display: block;
+        margin-bottom: var(--space-sm);
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 600;
+        font-size: 14px;
+        color: var(--black);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: var(--space) var(--space-lg);
+        border: 2px solid var(--gray-light);
+        border-radius: var(--radius);
+        font-family: 'Montserrat', sans-serif;
+        font-size: 16px;
+        color: var(--black);
+        background: var(--white);
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(0, 89, 255, 0.1);
+    }
+    
+    .form-control::placeholder {
+        color: var(--gray);
+        opacity: 0.7;
+    }
+    
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space);
+    }
+    
+    @media (max-width: 768px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+    
+    .select-wrapper {
+        position: relative;
+    }
+    
+    .select-wrapper::after {
+        content: '▼';
+        position: absolute;
+        right: var(--space);
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--gray);
+        pointer-events: none;
+        font-size: 12px;
+    }
+    
+    select.form-control {
+        appearance: none;
+        padding-right: var(--space-xxl);
+    }
+    
+    .radio-group {
+        display: flex;
+        gap: var(--space);
+        flex-wrap: wrap;
+    }
+    
+    .radio-item {
+        flex: 1;
+        min-width: 120px;
+    }
+    
+    .radio-input {
+        display: none;
+    }
+    
+    .radio-label {
+        display: block;
+        padding: var(--space);
+        border: 2px solid var(--gray-light);
+        border-radius: var(--radius);
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 500;
+        font-size: 14px;
+        color: var(--gray);
+    }
+    
+    .radio-input:checked + .radio-label {
+        border-color: var(--primary);
+        background: rgba(0, 89, 255, 0.05);
+        color: var(--primary);
+        font-weight: 600;
+    }
+    
+    .checkbox-group {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-sm);
+        max-height: 300px;
+        overflow-y: auto;
+        padding: var(--space);
+        background: var(--gray-light);
+        border-radius: var(--radius);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    
+    .checkbox-item {
+        display: flex;
+        align-items: center;
+        gap: var(--space);
+        padding: var(--space-sm);
+        background: var(--white);
+        border-radius: var(--radius-sm);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    
+    .checkbox-input {
+        width: 20px;
+        height: 20px;
+        border: 2px solid var(--gray);
+        border-radius: 4px;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: all 0.3s ease;
+    }
+    
+    .checkbox-input:checked {
+        background: var(--primary);
+        border-color: var(--primary);
+        position: relative;
+    }
+    
+    .checkbox-input:checked::after {
+        content: '✓';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: var(--white);
+        font-size: 12px;
+        font-weight: bold;
+    }
+    
+    .checkbox-label {
+        flex: 1;
+        cursor: pointer;
+        font-family: 'Montserrat', sans-serif;
+        font-size: 14px;
+        color: var(--black);
+    }
+    
+    .service-price {
+        font-family: 'Unbounded', sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--primary);
+        white-space: nowrap;
+    }
+    
+    .form-actions {
+        display: flex;
+        justify-content: space-between;
+        margin-top: var(--space-xxl);
+        padding-top: var(--space-xl);
+        border-top: 1px solid var(--gray-light);
+    }
+    
+    .btn-back {
+        background: var(--white);
+        color: var(--gray);
+        border: 2px solid var(--gray-light);
+    }
+    
+    .btn-back:hover {
+        background: var(--gray-light);
+        color: var(--black);
+    }
+    
+    .btn-next {
+        background: var(--gradient-primary);
+        color: var(--white);
+        padding: var(--space) var(--space-xxl);
+    }
+    
+    .step-indicator {
+        display: flex;
+        gap: var(--space-sm);
+        margin-bottom: var(--space-xl);
+        justify-content: center;
+    }
+    
+    .step {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--gray-light);
+        transition: all 0.3s ease;
+    }
+    
+    .step.active {
+        background: var(--primary);
+        transform: scale(1.2);
+    }
+    
+    /* Сайдбар с информацией */
+    .info-card {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        padding: var(--space-xl);
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        margin-bottom: var(--space);
+    }
+    
+    .info-card:last-child {
+        margin-bottom: 0;
+    }
+    
+    .info-title {
+        font-family: 'Unbounded', sans-serif;
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--black);
+        margin-bottom: var(--space);
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+    }
+    
+    .info-list {
+        list-style: none;
+    }
+    
+    .info-list li {
+        font-family: 'Montserrat', sans-serif;
+        font-size: 14px;
+        color: var(--gray);
+        margin-bottom: var(--space-sm);
+        padding-left: var(--space);
+        position: relative;
+        line-height: 1.5;
+    }
+    
+    .info-list li::before {
+        content: '•';
+        position: absolute;
+        left: 0;
+        color: var(--primary);
+        font-size: 20px;
+    }
+    
+    .selected-services {
+        background: rgba(0, 89, 255, 0.05);
+        border: 1px solid rgba(0, 89, 255, 0.1);
+    }
+    
+    .selected-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: var(--space-sm) 0;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    
+    .selected-item:last-child {
+        border-bottom: none;
+    }
+    
+    .selected-name {
+        font-family: 'Montserrat', sans-serif;
+        font-size: 14px;
+        color: var(--black);
+    }
+    
+    .selected-price {
+        font-family: 'Unbounded', sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--primary);
+    }
+    
+    .total-price {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: var(--space);
+        margin-top: var(--space);
+        border-top: 2px solid var(--primary);
+        font-family: 'Unbounded', sans-serif;
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--black);
+    }
+    
+    /* Анимация загрузки */
+    .loading {
+        display: none;
+        text-align: center;
+        padding: var(--space-xxl);
+    }
+    
+    .loading.active {
+        display: block;
+    }
+    
+    .spinner {
+        width: 40px;
+        height: 40px;
+        border: 3px solid var(--gray-light);
+        border-top: 3px solid var(--primary);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 0 auto var(--space);
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    .success-message {
+        display: none;
+        text-align: center;
+        padding: var(--space-xxl);
+        animation: fadeIn 0.3s ease;
+    }
+    
+    .success-message.active {
+        display: block;
+    }
+    
+    .success-icon {
+        width: 80px;
+        height: 80px;
+        background: var(--gradient-primary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto var(--space-xl);
+        font-size: 32px;
+        color: var(--white);
+        box-shadow: var(--shadow);
+    }
+    
+    .pet-type-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        gap: var(--space);
+    }
+    
+    .pet-type-item {
+        text-align: center;
+        cursor: pointer;
+        padding: var(--space);
+        border: 2px solid var(--gray-light);
+        border-radius: var(--radius);
+        transition: all 0.3s ease;
+    }
+    
+    .pet-type-item:hover {
+        border-color: var(--primary-light);
+        transform: translateY(-2px);
+    }
+    
+    .pet-type-item.selected {
+        border-color: var(--primary);
+        background: rgba(0, 89, 255, 0.05);
+    }
+    
+    .pet-type-icon {
+        font-size: 32px;
+        color: var(--gray);
+        margin-bottom: var(--space-sm);
+        transition: color 0.3s ease;
+    }
+    
+    .pet-type-item:hover .pet-type-icon,
+    .pet-type-item.selected .pet-type-icon {
+        color: var(--primary);
+    }
+    
+    .pet-type-name {
+        font-family: 'Montserrat', sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--gray);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .pet-type-item.selected .pet-type-name {
+        color: var(--primary);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="booking-section">
+    <div class="container">
+        <div class="section-title-wrapper">
+            <h2 class="section-title">Запись на прием</h2>
+            <p class="section-subtitle">
+                Заполните форму ниже, чтобы записать вашего питомца на прием
+            </p>
+        </div>
+        
+        <div class="booking-container">
+            <!-- Основная форма -->
+            <div class="booking-form-container">
+                <!-- Индикатор шагов -->
+                <div class="step-indicator">
+                    <div class="step active" data-step="1"></div>
+                    <div class="step" data-step="2"></div>
+                    <div class="step" data-step="3"></div>
+                    <div class="step" data-step="4"></div>
+                </div>
+                
+                <form id="bookingForm" method="POST" action="{{ url_for('book_visit') }}">
+                    <!-- Шаг 1: Данные клиента -->
+                    <div class="form-step active" id="step1">
+                        <div class="form-header">
+                            <h3 class="form-title">Ваши данные</h3>
+                            <p class="form-subtitle">Заполните информацию о себе</p>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="lastName" class="form-label">Фамилия *</label>
+                                <input type="text" id="lastName" name="last_name" class="form-control" placeholder="Иванов" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="firstName" class="form-label">Имя *</label>
+                                <input type="text" id="firstName" name="first_name" class="form-control" placeholder="Иван" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="patronymic" class="form-label">Отчество</label>
+                                <input type="text" id="patronymic" name="patronymic" class="form-control" placeholder="Иванович">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="phone" class="form-label">Телефон *</label>
+                                <input type="tel" id="phone" name="phone" class="form-control" placeholder="+7 (999) 123-45-67" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email" class="form-label">Email *</label>
+                            <input type="email" id="email" name="email" class="form-control" placeholder="ivanov@example.com" required>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <div></div>
+                            <button type="button" class="btn btn-next" onclick="nextStep(2)">Далее →</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Шаг 2: Данные питомца -->
+                    <div class="form-step" id="step2">
+                        <div class="form-header">
+                            <h3 class="form-title">Данные питомца</h3>
+                            <p class="form-subtitle">Расскажите о вашем питомце</p>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Вид питомца *</label>
+                            <div class="pet-type-grid">
+                                <div class="pet-type-item" onclick="selectPetType('cat')">
+                                    <div class="pet-type-icon">
+                                        <i class="fas fa-cat"></i>
+                                    </div>
+                                    <div class="pet-type-name">Кошка</div>
+                                    <input type="radio" name="pet_type" value="cat" class="radio-input" required>
+                                </div>
+                                
+                                <div class="pet-type-item" onclick="selectPetType('dog')">
+                                    <div class="pet-type-icon">
+                                        <i class="fas fa-dog"></i>
+                                    </div>
+                                    <div class="pet-type-name">Собака</div>
+                                    <input type="radio" name="pet_type" value="dog" class="radio-input">
+                                </div>
+                                
+                                <div class="pet-type-item" onclick="selectPetType('rabbit')">
+                                    <div class="pet-type-icon">
+                                        <i class="fas fa-paw"></i>
+                                    </div>
+                                    <div class="pet-type-name">Кролик</div>
+                                    <input type="radio" name="pet_type" value="rabbit" class="radio-input">
+                                </div>
+                                
+                                <div class="pet-type-item" onclick="selectPetType('bird')">
+                                    <div class="pet-type-icon">
+                                        <i class="fas fa-dove"></i>
+                                    </div>
+                                    <div class="pet-type-name">Птица</div>
+                                    <input type="radio" name="pet_type" value="bird" class="radio-input">
+                                </div>
+                                
+                                <div class="pet-type-item" onclick="selectPetType('other')">
+                                    <div class="pet-type-icon">
+                                        <i class="fas fa-paw"></i>
+                                    </div>
+                                    <div class="pet-type-name">Другое</div>
+                                    <input type="radio" name="pet_type" value="other" class="radio-input">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="petName" class="form-label">Кличка питомца *</label>
+                                <input type="text" id="petName" name="pet_name" class="form-control" placeholder="Барсик" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="petAge" class="form-label">Возраст (лет) *</label>
+                                <input type="number" id="petAge" name="pet_age" class="form-control" placeholder="3" min="0" max="30" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="petBreed" class="form-label">Порода</label>
+                                <input type="text" id="petBreed" name="pet_breed" class="form-control" placeholder="Британская">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="petWeight" class="form-label">Вес (кг)</label>
+                                <input type="number" id="petWeight" name="pet_weight" class="form-control" placeholder="4.5" step="0.1" min="0">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="petSymptoms" class="form-label">Симптомы / Причина визита</label>
+                            <textarea id="petSymptoms" name="pet_symptoms" class="form-control" rows="3" placeholder="Опишите симптомы или причину обращения..."></textarea>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-back" onclick="prevStep(1)">← Назад</button>
+                            <button type="button" class="btn btn-next" onclick="nextStep(3)">Далее →</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Шаг 3: Выбор врача и даты -->
+                    <div class="form-step" id="step3">
+                        <div class="form-header">
+                            <h3 class="form-title">Врач и время</h3>
+                            <p class="form-subtitle">Выберите специалиста и удобное время</p>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="doctor" class="form-label">Выберите врача *</label>
+                            <div class="select-wrapper">
+                                <select id="doctor" name="doctor_id" class="form-control" required>
+                                    <option value="">-- Выберите врача --</option>
+                                    {% for doctor in doctors %}
+                                    <option value="{{ doctor.id }}">{{ doctor.user.full_name }} - {{ doctor.specialization }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="visitDate" class="form-label">Дата приема *</label>
+                                <input type="date" id="visitDate" name="visit_date" class="form-control" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="visitTime" class="form-label">Время приема *</label>
+                                <div class="select-wrapper">
+                                    <select id="visitTime" name="visit_time" class="form-control" required>
+                                        <option value="">-- Выберите время --</option>
+                                        <option value="09:00">09:00</option>
+                                        <option value="10:00">10:00</option>
+                                        <option value="11:00">11:00</option>
+                                        <option value="12:00">12:00</option>
+                                        <option value="13:00">13:00</option>
+                                        <option value="14:00">14:00</option>
+                                        <option value="15:00">15:00</option>
+                                        <option value="16:00">16:00</option>
+                                        <option value="17:00">17:00</option>
+                                        <option value="18:00">18:00</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Тип приема</label>
+                            <div class="radio-group">
+                                <div class="radio-item">
+                                    <input type="radio" id="visitType1" name="visit_type" value="regular" class="radio-input" checked>
+                                    <label for="visitType1" class="radio-label">Плановый</label>
+                                </div>
+                                <div class="radio-item">
+                                    <input type="radio" id="visitType2" name="visit_type" value="emergency" class="radio-input">
+                                    <label for="visitType2" class="radio-label">Экстренный</label>
+                                </div>
+                                <div class="radio-item">
+                                    <input type="radio" id="visitType3" name="visit_type" value="consultation" class="radio-input">
+                                    <label for="visitType3" class="radio-label">Консультация</label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-back" onclick="prevStep(2)">← Назад</button>
+                            <button type="button" class="btn btn-next" onclick="nextStep(4)">Далее →</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Шаг 4: Выбор услуг -->
+                    <div class="form-step" id="step4">
+                        <div class="form-header">
+                            <h3 class="form-title">Выбор услуг</h3>
+                            <p class="form-subtitle">Отметьте необходимые услуги</p>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Услуги *</label>
+                            <div class="checkbox-group" id="servicesList">
+                                {% for service in services %}
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="service{{ service.id }}" name="services" value="{{ service.id }}" class="checkbox-input" data-price="{{ service.price }}" data-name="{{ service.name }}">
+                                    <label for="service{{ service.id }}" class="checkbox-label">
+                                        {{ service.name }}
+                                        <span class="service-price">— {{ service.price }} ₽</span>
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="notes" class="form-label">Дополнительные пожелания</label>
+                            <textarea id="notes" name="notes" class="form-control" rows="3" placeholder="Особые пожелания, аллергии, предыдущее лечение..."></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="agreeTerms" name="agree_terms" class="checkbox-input" required>
+                                <label for="agreeTerms" class="checkbox-label">
+                                    Я соглашаюсь с обработкой персональных данных и условиями оказания услуг *
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-back" onclick="prevStep(3)">← Назад</button>
+                            <button type="submit" class="btn btn-next">Записаться</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Шаг 5: Загрузка -->
+                    <div class="loading" id="loadingStep">
+                        <div class="spinner"></div>
+                        <h3 class="form-title">Отправка данных</h3>
+                        <p class="form-subtitle">Пожалуйста, подождите...</p>
+                    </div>
+                    
+                    <!-- Шаг 6: Успех -->
+                    <div class="success-message" id="successStep">
+                        <div class="success-icon">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <h3 class="form-title">Запись создана!</h3>
+                        <p class="form-subtitle">
+                            Мы отправили подтверждение на вашу почту.<br>
+                            Наш администратор свяжется с вами в течение 15 минут.
+                        </p>
+                        <div class="mt-xl">
+                            <a href="{{ url_for('index') }}" class="btn btn-primary">
+                                <i class="fas fa-home"></i> На главную
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Сайдбар с информацией -->
+            <div class="booking-sidebar">
+                <!-- Карточка с выбранными услугами -->
+                <div class="info-card selected-services">
+                    <h3 class="info-title">
+                        <i class="fas fa-receipt"></i> Выбранные услуги
+                    </h3>
+                    <div id="selectedServicesList">
+                        <div class="selected-item">
+                            <span class="selected-name">Выберите услуги</span>
+                            <span class="selected-price">0 ₽</span>
+                        </div>
+                    </div>
+                    <div class="total-price">
+                        <span>Итого:</span>
+                        <span id="totalPrice">0 ₽</span>
+                    </div>
+                </div>
+                
+                <!-- Карточка с информацией -->
+                <div class="info-card">
+                    <h3 class="info-title">
+                        <i class="fas fa-info-circle"></i> Важная информация
+                    </h3>
+                    <ul class="info-list">
+                        <li>Запись подтверждается администратором</li>
+                        <li>Отмена возможна за 24 часа до приема</li>
+                        <li>При себе иметь ветеринарный паспорт</li>
+                        <li>Приходите за 10 минут до приема</li>
+                        <li>Оплата производится после приема</li>
+                    </ul>
+                </div>
+                
+                <!-- Контакты -->
+                <div class="info-card">
+                    <h3 class="info-title">
+                        <i class="fas fa-phone"></i> Контакты
+                    </h3>
+                    <ul class="info-list">
+                        <li><strong>Адрес:</strong> Москва, ул. Ветеринарная, 15</li>
+                        <li><strong>Телефон:</strong> +7 (999) 123-45-67</li>
+                        <li><strong>Email:</strong> info@vetpost.ru</li>
+                        <li><strong>Режим работы:</strong> Пн-Пт: 9:00-21:00</li>
+                        <li><strong>Режим работы:</strong> Сб-Вс: 10:00-18:00</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let currentStep = 1;
+    const totalSteps = 4;
+    let selectedServices = [];
+    
+    // Функция для перехода к следующему шагу
+    function nextStep(step) {
+        // Валидация текущего шага
+        if (!validateStep(currentStep)) {
+            return;
+        }
+        
+        // Скрыть текущий шаг
+        document.getElementById(`step${currentStep}`).classList.remove('active');
+        
+        // Показать следующий шаг
+        document.getElementById(`step${step}`).classList.add('active');
+        
+        // Обновить индикатор шагов
+        updateStepIndicator(currentStep, step);
+        
+        // Обновить текущий шаг
+        currentStep = step;
+        
+        // Прокрутить к верху формы
+        document.querySelector('.booking-form-container').scrollIntoView({ 
+            behavior: 'smooth', 
+            block: 'start' 
+        });
+    }
+    
+    // Функция для возврата к предыдущему шагу
+    function prevStep(step) {
+        // Скрыть текущий шаг
+        document.getElementById(`step${currentStep}`).classList.remove('active');
+        
+        // Показать предыдущий шаг
+        document.getElementById(`step${step}`).classList.add('active');
+        
+        // Обновить индикатор шагов
+        updateStepIndicator(currentStep, step);
+        
+        // Обновить текущий шаг
+        currentStep = step;
+    }
+    
+    // Обновление индикатора шагов
+    function updateStepIndicator(oldStep, newStep) {
+        document.querySelector(`.step[data-step="${oldStep}"]`).classList.remove('active');
+        document.querySelector(`.step[data-step="${newStep}"]`).classList.add('active');
+    }
+    
+    // Валидация шага
+    function validateStep(step) {
+        const form = document.getElementById('bookingForm');
+        let isValid = true;
+        
+        switch(step) {
+            case 1:
+                // Проверка обязательных полей шага 1
+                const requiredFields1 = ['lastName', 'firstName', 'phone', 'email'];
+                requiredFields1.forEach(fieldId => {
+                    const field = document.getElementById(fieldId);
+                    if (!field.value.trim()) {
+                        field.style.borderColor = '#ff6b6b';
+                        isValid = false;
+                    } else {
+                        field.style.borderColor = '';
+                    }
+                });
+                
+                // Валидация email
+                const emailField = document.getElementById('email');
+                if (emailField.value && !isValidEmail(emailField.value)) {
+                    emailField.style.borderColor = '#ff6b6b';
+                    isValid = false;
+                    alert('Пожалуйста, введите корректный email адрес');
+                }
+                
+                break;
+                
+            case 2:
+                // Проверка обязательных полей шага 2
+                const requiredFields2 = ['petName', 'petAge'];
+                requiredFields2.forEach(fieldId => {
+                    const field = document.getElementById(fieldId);
+                    if (!field.value.trim()) {
+                        field.style.borderColor = '#ff6b6b';
+                        isValid = false;
+                    } else {
+                        field.style.borderColor = '';
+                    }
+                });
+                
+                // Проверка выбранного типа питомца
+                const petTypeSelected = document.querySelector('input[name="pet_type"]:checked');
+                if (!petTypeSelected) {
+                    alert('Пожалуйста, выберите вид питомца');
+                    isValid = false;
+                }
+                
+                break;
+                
+            case 3:
+                // Проверка обязательных полей шага 3
+                const requiredFields3 = ['doctor', 'visitDate', 'visitTime'];
+                requiredFields3.forEach(fieldId => {
+                    const field = document.getElementById(fieldId);
+                    if (!field.value) {
+                        field.style.borderColor = '#ff6b6b';
+                        isValid = false;
+                    } else {
+                        field.style.borderColor = '';
+                    }
+                });
+                
+                break;
+                
+            case 4:
+                // Проверка выбранных услуг
+                const selectedServices = document.querySelectorAll('input[name="services"]:checked');
+                if (selectedServices.length === 0) {
+                    alert('Пожалуйста, выберите хотя бы одну услугу');
+                    isValid = false;
+                }
+                
+                // Проверка согласия с условиями
+                const agreeTerms = document.getElementById('agreeTerms');
+                if (!agreeTerms.checked) {
+                    alert('Необходимо согласие с условиями оказания услуг');
+                    agreeTerms.style.outline = '2px solid #ff6b6b';
+                    isValid = false;
+                } else {
+                    agreeTerms.style.outline = '';
+                }
+                
+                break;
+        }
+        
+        return isValid;
+    }
+    
+    // Валидация email
+    function isValidEmail(email) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return emailRegex.test(email);
+    }
+    
+    // Выбор типа питомца
+    function selectPetType(type) {
+        // Убрать выделение со всех элементов
+        document.querySelectorAll('.pet-type-item').forEach(item => {
+            item.classList.remove('selected');
+        });
+        
+        // Выделить выбранный элемент
+        const selectedItem = document.querySelector(`.pet-type-item[onclick*="${type}"]`);
+        if (selectedItem) {
+            selectedItem.classList.add('selected');
+            const radioInput = selectedItem.querySelector('.radio-input');
+            if (radioInput) {
+                radioInput.checked = true;
+            }
+        }
+    }
+    
+    // Обновление выбранных услуг и суммы
+    function updateSelectedServices() {
+        const checkboxes = document.querySelectorAll('input[name="services"]:checked');
+        const selectedServicesList = document.getElementById('selectedServicesList');
+        const totalPriceElement = document.getElementById('totalPrice');
+        
+        let totalPrice = 0;
+        let html = '';
+        
+        if (checkboxes.length === 0) {
+            html = '<div class="selected-item"><span class="selected-name">Выберите услуги</span><span class="selected-price">0 ₽</span></div>';
+        } else {
+            checkboxes.forEach(checkbox => {
+                const price = parseFloat(checkbox.dataset.price) || 0;
+                const name = checkbox.dataset.name || 'Услуга';
+                totalPrice += price;
+                
+                html += `
+                    <div class="selected-item">
+                        <span class="selected-name">${name}</span>
+                        <span class="selected-price">${price} ₽</span>
+                    </div>
+                `;
+            });
+        }
+        
+        selectedServicesList.innerHTML = html;
+        totalPriceElement.textContent = `${totalPrice} ₽`;
+    }
+    
+    // Обработка отправки формы
+    document.getElementById('bookingForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Показать загрузку
+        document.getElementById(`step${currentStep}`).classList.remove('active');
+        document.getElementById('loadingStep').classList.add('active');
+        
+        // Имитация отправки на сервер
+        setTimeout(() => {
+            // Скрыть загрузку
+            document.getElementById('loadingStep').classList.remove('active');
+            
+            // Показать успешное сообщение
+            document.getElementById('successStep').classList.add('active');
+            
+            // Здесь будет реальная отправка на сервер
+            // const formData = new FormData(this);
+            // fetch(this.action, {
+            //     method: 'POST',
+            //     body: formData
+            // })
+            // .then(response => response.json())
+            // .then(data => {
+            //     if (data.success) {
+            //         document.getElementById('loadingStep').classList.remove('active');
+            //         document.getElementById('successStep').classList.add('active');
+            //     }
+            // })
+            // .catch(error => {
+            //     console.error('Error:', error);
+            //     alert('Произошла ошибка при отправке формы');
+            //     document.getElementById('loadingStep').classList.remove('active');
+            // });
+        }, 2000);
+    });
+    
+    // Обновление выбранных услуг при изменении чекбоксов
+    document.addEventListener('DOMContentLoaded', function() {
+        // Инициализация выбранных услуг
+        updateSelectedServices();
+        
+        // Назначение обработчиков для чекбоксов услуг
+        document.querySelectorAll('input[name="services"]').forEach(checkbox => {
+            checkbox.addEventListener('change', updateSelectedServices);
+        });
+        
+        // Установка минимальной даты (сегодня) и максимальной (через 3 месяца)
+        const today = new Date();
+        const maxDate = new Date();
+        maxDate.setMonth(today.getMonth() + 3);
+        
+        const dateField = document.getElementById('visitDate');
+        dateField.min = today.toISOString().split('T')[0];
+        dateField.max = maxDate.toISOString().split('T')[0];
+        
+        // Установка завтрашней даты по умолчанию
+        const tomorrow = new Date();
+        tomorrow.setDate(today.getDate() + 1);
+        dateField.value = tomorrow.toISOString().split('T')[0];
+        
+        // Предзаполнение телефона с маской
+        const phoneField = document.getElementById('phone');
+        phoneField.addEventListener('input', function(e) {
+            let value = this.value.replace(/\D/g, '');
+            
+            if (value.startsWith('7') || value.startsWith('8')) {
+                value = value.substring(1);
+            }
+            
+            if (value.length > 0) {
+                let formatted = '+7 (';
+                
+                if (value.length > 0) {
+                    formatted += value.substring(0, 3);
+                }
+                if (value.length > 3) {
+                    formatted += ') ' + value.substring(3, 6);
+                }
+                if (value.length > 6) {
+                    formatted += '-' + value.substring(6, 8);
+                }
+                if (value.length > 8) {
+                    formatted += '-' + value.substring(8, 10);
+                }
+                
+                this.value = formatted;
+            }
+        });
+    });
+</script>
+{% endblock %}

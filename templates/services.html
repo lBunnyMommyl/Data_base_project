@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Услуги - Ветеринарная клиника ВЕТПОСТ{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-title-wrapper">
+            <h2 class="section-title">Все услуги</h2>
+            <p class="section-subtitle">
+                Полный спектр ветеринарных услуг - {{ services|length }} процедур для здоровья вашего питомца
+            </p>
+        </div>
+        
+        <!-- Фильтры -->
+        <div class="filters">
+            <button class="filter-btn active" data-category="all">Все услуги</button>
+            <button class="filter-btn" data-category="consultation">Консультации</button>
+            <button class="filter-btn" data-category="vaccination">Вакцинация</button>
+            <button class="filter-btn" data-category="analysis">Анализы</button>
+            <button class="filter-btn" data-category="procedure">Процедуры</button>
+            <button class="filter-btn" data-category="surgery">Операции</button>
+        </div>
+        
+        <!-- Сетка услуг 4 в ряд -->
+        <div class="services-grid">
+            {% for service in services %}
+            <div class="service-card" data-category="{{ service.category }}">
+                <div class="service-icon">
+                    <i class="fas fa-{% if 'диагностик' in service.name.lower() %}heartbeat{% elif 'вакцин' in service.name.lower() %}syringe{% elif 'хирург' in service.name.lower() %}cut{% elif 'стоматолог' in service.name.lower() %}tooth{% elif 'дерматолог' in service.name.lower() %}allergies{% elif 'офтальмолог' in service.name.lower() %}eye{% elif 'невролог' in service.name.lower() %}brain{% elif 'анализ' in service.name.lower() %}dna{% elif 'груминг' in service.name.lower() %}spa{% else %}stethoscope{% endif %}"></i>
+                </div>
+                <h3 class="service-title">{{ service.name[:30] }}{% if service.name|length > 30 %}...{% endif %}</h3>
+                <p class="service-description">
+                    {{ service.description[:60] }}{% if service.description|length > 60 %}...{% endif %}
+                </p>
+                <div class="service-price">{{ service.price }} ₽</div>
+                <div class="service-meta">
+                    <div class="service-duration">
+                        <i class="fas fa-clock"></i> {{ service.duration_minutes }} мин
+                    </div>
+                    <div class="service-category-tag">{{ service.category }}</div>
+                </div>
+                <div class="service-actions">
+                    <a href="{{ url_for('book_visit') }}?service={{ service.id }}" class="btn btn-primary btn-small">
+                        <i class="fas fa-calendar-alt"></i> Записаться
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-xxl">
+            <a href="{{ url_for('book_visit') }}" class="btn btn-primary">
+                <i class="fas fa-calendar-plus"></i> Записаться на услугу
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const serviceCards = document.querySelectorAll('.service-card');
+    
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            // Убираем активный класс со всех кнопок
+            filterBtns.forEach(b => b.classList.remove('active'));
+            // Добавляем активный класс текущей кнопке
+            this.classList.add('active');
+            
+            const category = this.dataset.category;
+            
+            // Показываем/скрываем карточки
+            serviceCards.forEach(card => {
+                if (category === 'all' || card.dataset.category === category) {
+                    card.style.display = 'flex';
+                    card.style.flexDirection = 'column';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,39 @@
+<div class="modal-overlay" id="loginModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 class="modal-title">Вход в систему</h3>
+            <button class="modal-close" id="closeLoginModal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form class="modal-form" id="loginForm">
+                <div class="form-group">
+                    <label class="form-label" for="loginUsername">
+                        <i class="fas fa-user"></i> Имя пользователя
+                    </label>
+                    <input type="text" id="loginUsername" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="loginPassword">
+                        <i class="fas fa-lock"></i> Пароль
+                    </label>
+                    <input type="password" id="loginPassword" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <div class="alert" id="loginAlert" style="display: none;"></div>
+                </div>
+                
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        <i class="fas fa-sign-in-alt"></i> Войти
+                    </button>
+                </div>
+                
+                <div class="text-center">
+                    <p class="caption">Нет аккаунта? <a href="#" id="showRegister">Зарегистрироваться</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

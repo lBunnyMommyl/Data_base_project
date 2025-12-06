@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+
+{% block title %}Главная - Ветеринарная клиника ВЕТПОСТ{% endblock %}
+
+{% block content %}
+<!-- Герой-секция -->
+<section class="hero">
+    <div class="container">
+        <div class="hero-content fade-in">
+            <h1 class="hero-title">ВЕТПОСТ</h1>
+            <div class="hero-subtitle">Забота о ваших питомцах</div>
+            <p class="hero-description">
+                Современная ветеринарная клиника с полным спектром услуг для животных. 
+                Опытные врачи, передовое оборудование и индивидуальный подход к каждому пациенту.
+            </p>
+            <div class="hero-cta">
+                <a href="{{ url_for('book_visit') }}" class="btn btn-primary btn-large">
+                    <i class="fas fa-calendar-plus"></i> Записаться на прием
+                </a>
+                <a href="{{ url_for('services') }}" class="btn btn-secondary btn-large">
+                    <i class="fas fa-stethoscope"></i> Наши услуги
+                </a>
+            </div>
+            
+            <div class="hero-stats">
+                <div class="stat-item slide-in-left" style="animation-delay: 0.1s">
+                    <span class="stat-number">{{ doctors_count }}+</span>
+                    <span class="stat-label">Врачей</span>
+                </div>
+                
+                <div class="stat-item slide-in-left" style="animation-delay: 0.2s">
+                    <span class="stat-number">{{ pets_count }}+</span>
+                    <span class="stat-label">Пациентов</span>
+                </div>
+                
+                <div class="stat-item slide-in-right" style="animation-delay: 0.3s">
+                    <span class="stat-number">{{ services_count }}+</span>
+                    <span class="stat-label">Услуг</span>
+                </div>
+                
+                <div class="stat-item slide-in-right" style="animation-delay: 0.4s">
+                    <span class="stat-number">15+</span>
+                    <span class="stat-label">Лет опыта</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Услуги (4 в ряд, 2 ряда) -->
+<section class="section">
+    <div class="container">
+        <div class="section-title-wrapper">
+            <h2 class="section-title">Наши услуги</h2>
+            <p class="section-subtitle">
+                8 основных ветеринарных услуг по доступным ценам
+            </p>
+        </div>
+        
+        <div class="services-grid">
+            <!-- Первый ряд (4 карточки) -->
+            {% for service in services[:4] %}
+            <div class="service-card fade-in" style="animation-delay: {{ loop.index * 0.1 }}s">
+                <div class="service-icon">
+                    <i class="fas fa-{% if 'диагностик' in service.name.lower() %}heartbeat{% elif 'вакцин' in service.name.lower() %}syringe{% elif 'хирург' in service.name.lower() %}cut{% elif 'стоматолог' in service.name.lower() %}tooth{% elif 'дерматолог' in service.name.lower() %}allergies{% elif 'офтальмолог' in service.name.lower() %}eye{% elif 'невролог' in service.name.lower() %}brain{% elif 'анализ' in service.name.lower() %}dna{% elif 'груминг' in service.name.lower() %}spa{% else %}stethoscope{% endif %}"></i>
+                </div>
+                <h3 class="service-title">{{ service.name[:25] }}{% if service.name|length > 25 %}...{% endif %}</h3>
+                <p class="service-description">
+                    {{ service.description[:50] }}{% if service.description|length > 50 %}...{% endif %}
+                </p>
+                <div class="service-price">{{ service.price }} ₽</div>
+                <div class="service-meta">
+                    <div class="service-duration">
+                        <i class="fas fa-clock"></i> {{ service.duration_minutes }} мин
+                    </div>
+                    <div class="service-category-tag">{{ service.category }}</div>
+                </div>
+                <div class="service-actions">
+                    <a href="{{ url_for('book_visit') }}" class="btn btn-primary btn-small">
+                        Записаться
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+            
+            <!-- Второй ряд (4 карточки) -->
+            {% for service in services[4:8] %}
+            <div class="service-card fade-in" style="animation-delay: {{ (loop.index + 4) * 0.1 }}s">
+                <div class="service-icon">
+                    <i class="fas fa-{% if 'диагностик' in service.name.lower() %}heartbeat{% elif 'вакцин' in service.name.lower() %}syringe{% elif 'хирург' in service.name.lower() %}cut{% elif 'стоматолог' in service.name.lower() %}tooth{% elif 'дерматолог' in service.name.lower() %}allergies{% elif 'офтальмолог' in service.name.lower() %}eye{% elif 'невролог' in service.name.lower() %}brain{% elif 'анализ' in service.name.lower() %}dna{% elif 'груминг' in service.name.lower() %}spa{% else %}stethoscope{% endif %}"></i>
+                </div>
+                <h3 class="service-title">{{ service.name[:25] }}{% if service.name|length > 25 %}...{% endif %}</h3>
+                <p class="service-description">
+                    {{ service.description[:50] }}{% if service.description|length > 50 %}...{% endif %}
+                </p>
+                <div class="service-price">{{ service.price }} ₽</div>
+                <div class="service-meta">
+                    <div class="service-duration">
+                        <i class="fas fa-clock"></i> {{ service.duration_minutes }} мин
+                    </div>
+                    <div class="service-category-tag">{{ service.category }}</div>
+                </div>
+                <div class="service-actions">
+                    <a href="{{ url_for('book_visit') }}" class="btn btn-primary btn-small">
+                        Записаться
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-xxl">
+            <a href="{{ url_for('services') }}" class="btn btn-primary">
+                <i class="fas fa-stethoscope"></i> Все {{ services_count }} услуг
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Почему выбирают нас -->
+<section class="section section-alt">
+    <div class="container">
+        <div class="section-title-wrapper">
+            <h2 class="section-title">Почему выбирают нас</h2>
+            <p class="section-subtitle">
+                4 главные причины доверить нам здоровье вашего питомца
+            </p>
+        </div>
+        
+        <div class="features-grid">
+            <div class="feature fade-in" style="animation-delay: 0.1s">
+                <div class="feature-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <h3>Работаем 24/7</h3>
+                <p>Экстренная помощь в любое время суток, без выходных и праздников</p>
+            </div>
+            
+            <div class="feature fade-in" style="animation-delay: 0.2s">
+                <div class="feature-icon">
+                    <i class="fas fa-award"></i>
+                </div>
+                <h3>Опытные врачи</h3>
+                <p>Специалисты с 10+ лет стажа и регулярным повышением квалификации</p>
+            </div>
+            
+            <div class="feature fade-in" style="animation-delay: 0.3s">
+                <div class="feature-icon">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <h3>Индивидуальный подход</h3>
+                <p>Персональные программы лечения для каждого питомца с учетом особенностей</p>
+            </div>
+            
+            <div class="feature fade-in" style="animation-delay: 0.4s">
+                <div class="feature-icon">
+                    <i class="fas fa-laptop-medical"></i>
+                </div>
+                <h3>Современное оборудование</h3>
+                <p>Точная диагностика на оборудовании экспертного класса</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Врачи -->
+<section class="section">
+    <div class="container">
+        <div class="section-title-wrapper">
+            <h2 class="section-title">Наши врачи</h2>
+            <p class="section-subtitle">
+                Профессиональные ветеринары, которые действительно любят животных
+            </p>
+        </div>
+        
+        <div class="doctors-grid">
+            {% set doctors_data = [
+                {'name': 'Анна Петрова', 'spec': 'Хирург', 'exp': '15 лет', 'desc': 'Специалист по сложным операциям. Провела более 1000 успешных операций.', 'edu': 'МГАВМиБ им. К.И. Скрябина'},
+                {'name': 'Иван Сидоров', 'spec': 'Терапевт', 'exp': '12 лет', 'desc': 'Эксперт по диагностике и лечению. Специализируется на внутренних болезнях.', 'edu': 'СПбГАВМ'},
+                {'name': 'Мария Козлова', 'spec': 'Дерматолог', 'exp': '10 лет', 'desc': 'Специалист по кожным заболеваниям. Автор научных работ.', 'edu': 'МВА им. К.И. Скрябина'},
+                {'name': 'Алексей Иванов', 'spec': 'Кардиолог', 'exp': '8 лет', 'desc': 'Эксперт по заболеваниям сердца. Проводит сложные кардио-операции.', 'edu': 'МГУ им. Ломоносова'}
+            ] %}
+            
+            {% for doctor in doctors_data %}
+            <div class="doctor-card fade-in" style="animation-delay: {{ loop.index * 0.1 }}s">
+                <div class="doctor-image">
+                    <img src="https://images.unsplash.com/photo-{{ ['1559839734-2b71ea197ec2', '1612349317150-e413f6a5b16d', '1596276020587-43af4926f9e6', '1582750433449-648ed127bb54'][loop.index0] }}?auto=format&fit=crop&w=400&h=300" alt="{{ doctor.name }}">
+                </div>
+                <div class="doctor-info">
+                    <h3 class="doctor-name">{{ doctor.name }}</h3>
+                    <div class="doctor-specialty">{{ doctor.spec }}</div>
+                    <div class="doctor-experience">
+                        <i class="fas fa-briefcase"></i> Опыт: {{ doctor.exp }}
+                    </div>
+                    <p class="doctor-details">{{ doctor.desc }}</p>
+                    <div class="doctor-contacts">
+                        <p><i class="fas fa-graduation-cap"></i> {{ doctor.edu }}</p>
+                    </div>
+                    <div class="doctor-actions">
+                        <a href="{{ url_for('book_visit') }}" class="btn btn-primary btn-small">
+                            Записаться
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-xxl">
+            <a href="{{ url_for('doctors') }}" class="btn btn-primary">
+                <i class="fas fa-user-md"></i> Все {{ doctors_count }} врачей
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="section section-alt">
+    <div class="container">
+        <div class="text-center" style="max-width: 800px; margin: 0 auto;">
+            <h2 class="section-title">Запишитесь на прием онлайн</h2>
+            <p class="section-subtitle">
+                Оставьте заявку и наш администратор свяжется с вами в течение 15 минут
+                для уточнения деталей и записи на удобное время.
+            </p>
+            <div class="mt-xl">
+                <a href="{{ url_for('book_visit') }}" class="btn btn-primary btn-large">
+                    <i class="fas fa-calendar-plus"></i> Записаться онлайн
+                </a>
+            </div>
+            <p class="mt caption">
+                <i class="fas fa-phone"></i> Или позвоните нам: +7 (999) 123-45-67
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}

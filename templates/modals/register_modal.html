@@ -1,0 +1,140 @@
+<div class="modal-overlay" id="registerModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 class="modal-title">Регистрация</h3>
+            <button class="modal-close" id="closeRegisterModal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-tabs">
+                <button class="modal-tab active" data-tab="client">Клиент</button>
+                <button class="modal-tab" data-tab="withPet">Клиент с питомцем</button>
+            </div>
+            
+            <!-- Форма регистрации клиента -->
+            <div class="modal-tab-content active" id="clientTab">
+                <form class="modal-form" id="registerForm">
+                    <div class="form-group">
+                        <label class="form-label" for="regFullName">
+                            <i class="fas fa-user"></i> ФИО *
+                        </label>
+                        <input type="text" id="regFullName" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="regEmail">
+                            <i class="fas fa-envelope"></i> Email *
+                        </label>
+                        <input type="email" id="regEmail" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="regPhone">
+                            <i class="fas fa-phone"></i> Телефон
+                        </label>
+                        <input type="tel" id="regPhone" class="form-control">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="regUsername">
+                            <i class="fas fa-at"></i> Имя пользователя *
+                        </label>
+                        <input type="text" id="regUsername" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="regPassword">
+                            <i class="fas fa-lock"></i> Пароль *
+                        </label>
+                        <input type="password" id="regPassword" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <div class="alert" id="registerAlert" style="display: none;"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">
+                            <i class="fas fa-user-plus"></i> Зарегистрироваться
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Форма регистрации с питомцем -->
+            <div class="modal-tab-content" id="withPetTab">
+                <form class="modal-form" id="registerWithPetForm">
+                    <h4>Данные владельца</h4>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="regFullNamePet">
+                            <i class="fas fa-user"></i> ФИО *
+                        </label>
+                        <input type="text" id="regFullNamePet" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="regEmailPet">
+                            <i class="fas fa-envelope"></i> Email *
+                        </label>
+                        <input type="email" id="regEmailPet" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="regPhonePet">
+                            <i class="fas fa-phone"></i> Телефон
+                        </label>
+                        <input type="tel" id="regPhonePet" class="form-control">
+                    </div>
+                    
+                    <h4 class="mt-xl">Данные питомца</h4>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="petName">
+                            <i class="fas fa-paw"></i> Кличка питомца *
+                        </label>
+                        <input type="text" id="petName" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="petSpecies">
+                            <i class="fas fa-dog"></i> Вид животного *
+                        </label>
+                        <select id="petSpecies" class="form-control" required>
+                            <option value="">Выберите вид</option>
+                            <option value="Кошка">Кошка</option>
+                            <option value="Собака">Собака</option>
+                            <option value="Кролик">Кролик</option>
+                            <option value="Хомяк">Хомяк</option>
+                            <option value="Попугай">Попугай</option>
+                            <option value="Другое">Другое</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="petBreed">
+                            <i class="fas fa-dna"></i> Порода
+                        </label>
+                        <input type="text" id="petBreed" class="form-control">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="petBirthYear">
+                            <i class="fas fa-birthday-cake"></i> Год рождения
+                        </label>
+                        <input type="number" id="petBirthYear" class="form-control" min="2000" max="2024">
+                    </div>
+                    
+                    <div class="form-group">
+                        <div class="alert" id="registerPetAlert" style="display: none;"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">
+                            <i class="fas fa-user-plus"></i> Зарегистрироваться с питомцем
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

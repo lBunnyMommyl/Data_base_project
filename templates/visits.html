@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}Визиты - Ветеринарная клиника ВЕТПОСТ{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-title-wrapper">
+            <h2 class="section-title">История визитов</h2>
+            <p class="section-subtitle">
+                Все записи на прием в нашей клинике
+            </p>
+        </div>
+        
+        <!-- Фильтры -->
+        <div class="filters">
+            <button class="filter-btn active" data-status="all">Все визиты</button>
+            <button class="filter-btn" data-status="scheduled">Запланированные</button>
+            <button class="filter-btn" data-status="completed">Завершенные</button>
+            <button class="filter-btn" data-status="cancelled">Отмененные</button>
+        </div>
+        
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Дата и время</th>
+                        <th>Питомец</th>
+                        <th>Владелец</th>
+                        <th>Врач</th>
+                        <th>Услуги</th>
+                        <th>Статус</th>
+                        <th>Стоимость</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for visit in visits %}
+                    <tr class="visit-row" data-status="{{ visit.status }}">
+                        <td>{{ visit.id }}</td>
+                        <td>{{ visit.scheduled_datetime.strftime('%d.%m.%Y %H:%M') }}</td>
+                        <td>{{ visit.pet.name }} ({{ visit.pet.species }})</td>
+                        <td>{{ visit.pet.owner.user.full_name }}</td>
+                        <td>{{ visit.doctor.user.full_name }}</td>
+                        <td>
+                            {% for vs in visit.visit_services[:2] %}
+                            {{ vs.service.name }}{% if not loop.last %}, {% endif %}
+                            {% endfor %}
+                            {% if visit.visit_services|length > 2 %}
+                            <span title="{% for vs in visit.visit_services %}{{ vs.service.name }}{% if not loop.last %}, {% endif %}{% endfor %}">
+                                ... (еще {{ visit.visit_services|length - 2 }})
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if visit.status == 'scheduled' %}
+                            <span class="status status-scheduled">Запланирован</span>
+                            {% elif visit.status == 'completed' %}
+                            <span class="status status-completed">Завершен</span>
+                            {% else %}
+                            <span class="status status-cancelled">Отменен</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ "%.2f"|format(visit.total_price) }} ₽</td>
+                        <td>
+                            <div class="action-buttons">
+                                {% if visit.status == 'scheduled' %}
+                                <form action="{{ url_for('cancel_visit', visit_id=visit.id) }}" method="POST" style="display: inline;">
+                                    <button type="submit" class="btn btn-secondary btn-small" onclick="return confirm('Вы уверены, что хотите отменить запись?')">
+                                        <i class="fas fa-times"></i> Отменить
+                                    </button>
+                                </form>
+                                <form action="{{ url_for('complete_visit', visit_id=visit.id) }}" method="POST" style="display: inline;">
+                                    <button type="submit" class="btn btn-primary btn-small" onclick="return confirm('Отметить визит как завершенный?')">
+                                        <i class="fas fa-check"></i> Завершить
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9" style="text-align: center; padding: 40px;">
+                            <i class="fas fa-calendar-times" style="font-size: 48px; color: var(--gray-light); margin-bottom: 20px; display: block;"></i>
+                            <h3 style="color: var(--gray); margin-bottom: 10px;">Записей не найдено</h3>
+                            <p style="color: var(--gray);">Создайте первую запись на прием</p>
+                            <a href="{{ url_for('book_visit') }}" class="btn btn-primary" style="margin-top: 20px;">
+                                <i class="fas fa-calendar-plus"></i> Создать запись
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Статистика -->
+        <div class="stats-grid" style="margin-top: var(--space-xxl);">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <div class="stat-number">{{ visits|selectattr('status', 'equalto', 'scheduled')|list|length }}</div>
+                <div class="stat-label">Запланировано</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-number">{{ visits|selectattr('status', 'equalto', 'completed')|list|length }}</div>
+                <div class="stat-label">Завершено</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-times-circle"></i>
+                </div>
+                <div class="stat-number">{{ visits|selectattr('status', 'equalto', 'cancelled')|list|length }}</div>
+                <div class="stat-label">Отменено</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-ruble-sign"></i>
+                </div>
+                <div class="stat-number">{{ "%.2f"|format(visits|sum(attribute='total_price')) }}</div>
+                <div class="stat-label">Общая сумма</div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Фильтрация визитов по статусу
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const visitRows = document.querySelectorAll('.visit-row');
+    
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            // Убираем активный класс со всех кнопок
+            filterBtns.forEach(b => b.classList.remove('active'));
+            // Добавляем активный класс текущей кнопке
+            this.classList.add('active');
+            
+            const status = this.dataset.status;
+            
+            // Показываем/скрываем строки таблицы
+            visitRows.forEach(row => {
+                if (status === 'all' || row.dataset.status === status) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    });
+});
+</script>
+{% endblock %}

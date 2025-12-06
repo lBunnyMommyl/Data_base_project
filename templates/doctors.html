@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Наши врачи{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Наши врачи</h1>
+    <p class="page-subtitle">Профессиональные ветеринары с разными специализациями. Каждый врач имеет высшее образование и регулярно повышает квалификацию.</p>
+</div>
+
+<div class="cards-grid">
+    {% for doctor in doctors %}
+    <div class="doctor-card">
+        <div class="doctor-header">
+            <div class="doctor-name">{{ doctor.user.full_name }}</div>
+            <div class="doctor-specialty">{{ doctor.specialization }}</div>
+        </div>
+        
+        <div class="doctor-info">
+            <p><i class="fas fa-door-closed"></i> Кабинет: {{ doctor.room_number }}</p>
+            <p><i class="fas fa-clock"></i> График: {{ doctor.work_schedule }}</p>
+            <p><i class="fas fa-stethoscope"></i> Услуг: {{ doctor.services|length }}</p>
+        </div>
+        
+        {% if doctor.services %}
+        <div class="doctor-services">
+            <strong>Основные услуги:</strong>
+            <ul>
+                {% for service in doctor.services[:3] %}
+                <li>{{ service.name }}</li>
+                {% endfor %}
+                {% if doctor.services|length > 3 %}
+                <li>... и еще {{ doctor.services|length - 3 }}</li>
+                {% endif %}
+            </ul>
+        </div>
+        {% endif %}
+        
+        <a href="{{ url_for('book_visit') }}?врач={{ doctor.id }}" class="btn btn-primary btn-small">
+            <i class="fas fa-calendar-check"></i> Записаться</a>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
